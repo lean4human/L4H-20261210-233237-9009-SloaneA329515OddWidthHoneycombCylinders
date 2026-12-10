@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "There is no boundary in either integer coordinate, and the graph definition also applies to the smallest cylinder.",
+      "clause": "planar-honeycomb",
+      "conclusion": "The planar graph is the honeycomb grid described in the NAME field of A329515.",
+      "definitions": "False denotes A and true denotes B. The three edge disjuncts give the B neighbors at the same pair, at the first coordinate decreased by one, and at the second coordinate decreased by one. Both orientations are included.",
+      "dependencies": "Mathlib SimpleGraph and integer arithmetic give the graph. The fixed Blueprint states exactly these three neighbors for the imported honeycomb graph.",
+      "hypotheses": "All edges join opposite Boolean labels, so the undirected adjacency is symmetric and loopless.",
+      "nonvacuity": "Both labels occur at the origin and are adjacent. Finite honeycomb paths connect the planar vertices.",
+      "quantifiers": "Both planar coordinates range over all integers, and each coordinate pair has two Boolean labels.",
+      "scope_and_credit": "Sloane’s original entry defines the hexagonal-grid family. The coordinate presentation makes the graph precise for formalization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At width index zero the shift is by one along the first coordinate and zero along the second. Its orbits define the circumference-one cylinder.",
+      "clause": "width-and-seam",
+      "conclusion": "The coordinate sum changes by the odd strip width under one translation, giving the perpendicular-cut cylinder with the displaced seam.",
+      "definitions": "The shift adds the width index plus one times the multiplier to the first coordinate and the width index times the multiplier to the second, preserving the Boolean label. The relation is exactly equality under some such shift.",
+      "dependencies": "The setoid is built from integer addition and multiplication. The fixed upstream source lines 88 through 107 use the same shift and relation.",
+      "hypotheses": "There is no positivity hypothesis on the width index. The zero, inverse and additive shift properties establish equivalence for every width.",
+      "nonvacuity": "The translation vector is nonzero at every natural width index. The planar displacement has a path of twice the odd-width length, as described in COMMENTS.",
+      "quantifiers": "The outer universal quantifier ranges over every natural number, and the orbit relation quantifies over arbitrary integer translation multipliers.",
+      "scope_and_credit": "A329515 NAME and COMMENTS describe the odd width and half-hexagon offset. A329512 has a different translation and width range.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At index zero some planar neighbors represent the same quotient vertex. The graph counts the vertex once, consistent with the first source row.",
+      "clause": "quotient-adjacency",
+      "conclusion": "The mapped graph implements the adjacency of the cylinder formed by rolling and identifying the strip.",
+      "definitions": "Quotient forms the orbit classes, and the mapped simple graph joins distinct classes when adjacent planar representatives exist.",
+      "dependencies": "Mathlib Quotient and SimpleGraph.map implement the construction. The upstream lines 109 through 112 use these same definitions.",
+      "hypotheses": "Translation preserves both labels and planar adjacency. A planar edge joins opposite labels, which stay in different classes.",
+      "nonvacuity": "The origin class and B class at the same coordinates are adjacent and distinct for every width because the label is preserved.",
+      "quantifiers": "For each width, adjacency is defined for all pairs of quotient vertices through their planar representatives.",
+      "scope_and_credit": "The construction expresses the original COMMENTS and labeled illustrations of the seam. It is part of Sloane’s graph definition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Radius zero includes the origin alone. At width zero there are two vertices in every positive distance shell.",
+      "clause": "distance-shells",
+      "conclusion": "The coefficient at each radius is the number of distinct quotient vertices at precisely that distance, as the source coordination sequence requires.",
+      "definitions": "The base vertex is the false label with both coordinates zero. The subtype selects exactly the quotient vertices at the required shortest-path distance and Nat.card counts them.",
+      "dependencies": "Mathlib supplies Nat.card and SimpleGraph.dist. Upstream lines 114 through 116 define the origin and shell count with the same quotient.",
+      "hypotheses": "The plane is connected, and its quotient remains connected. Each vertex has finite degree, so every finite-radius ball and exact shell is finite.",
+      "nonvacuity": "The base point exists for every width. Fixed upstream lines 146 through 151 and 380 through 388 establish reachability and shell finiteness, so the cardinality is a genuine finite count.",
+      "quantifiers": "For every width, the shell count is defined for every natural radius.",
+      "scope_and_credit": "The base point and distance count are supported by A329515 LINKS and EXAMPLE. The source concerns graph vertex counts at exact distances.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The formula includes width zero, radius zero and the transition radius twice the width index plus one. The source gives certified cases for width indices zero through six.",
+      "clause": "generating-function",
+      "conclusion": "Multiplying the original formula by the square of one minus the variable gives exactly the Lean right-hand side. Both shifted terms retain their signs, coefficients and exponents, and the central numerator becomes three times the difference of two nonnegative powers.",
+      "definitions": "PowerSeries.mk constructs the ordinary generating function from integer casts of the shell counts. PowerSeries.X is the variable and PowerSeries.C embeds signed integers.",
+      "dependencies": "The frozen target imports Mathlib. Fixed upstream result at lines 450 through 453 asserts the identical cleared equality on the corresponding graph definitions.",
+      "hypotheses": "The integer coefficient ring and the invertible series one minus the variable suffice for clearing denominators. The assertion needs no convergence assumption.",
+      "nonvacuity": "The finite shell counts define a series with constant coefficient one for every width, and the identity fixes every other coefficient.",
+      "quantifiers": "The equality of whole formal power series is quantified over every natural width index and holds coefficientwise at every natural radius.",
+      "scope_and_credit": "N. J. A. Sloane poses the universal conjecture in A329515 FORMULA. The fixed Trureturing result is the subsequent full formal solution.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "All Lean exponents are natural. Casting the width index to integers before subtracting two retains the signed coefficient at zero and one.",
+      "clause": "formal-series-conventions",
+      "conclusion": "At width index zero the cleared right side becomes one minus the square of the variable. Cancelling the unit gives the ratio of one plus the variable to one minus the variable, the source first certified case.",
+      "definitions": "The source product of the square of the variable with one minus a possibly negative power is combined into the difference of two nonnegative powers before expansion.",
+      "dependencies": "The same integer power series ring, natural exponents and signed casts occur in the fixed result, whose proof explicitly treats width index zero.",
+      "hypotheses": "The constant coefficient of one minus the variable in integer formal power series is one, so multiplication by its square is reversible.",
+      "nonvacuity": "The smallest width defines an actual quotient graph with one base vertex and two vertices at each positive distance. This agrees with the first OEIS row.",
+      "quantifiers": "Every natural width index is included, especially zero and one where the signed coefficient of the first shifted term is negative.",
+      "scope_and_credit": "The conventions express the original conjecture by a reversible algebraic change. The smallest-width case is an already certified supporting example.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "be3a3c4e0df293f92e2c62a8f627713caac719a65c57ccd42db96988b8ad7bff",
+  "repository": "lean4human/L4H-20261210-233237-9009-SloaneA329515OddWidthHoneycombCylinders",
+  "reviewer_operation": "site-review-kzfTSRL9XCMv75RsbkT8b5KLLo9l-2d2OS1d0ZWkwiI",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The original OEIS entry explicitly poses the generating-function conjecture for all nonnegative indices and describes the odd perpendicular-cut honeycomb family, displaced seam and distance-labeled examples. The frozen manuscript and target account for all mathematical obligations: the two sublattices, orbit quotient, exact shortest-path shells, universal width quantifier, signed coefficient ring, and smallest-width convention. The finite MAGMA cases are supporting examples, and the separately referenced even-width family is a distinct source problem. The fixed Trureturing result concerns this same universal equality.",
+  "source_digest": "eca8b361d1be639d4099f48669d30e13c421b29ebe89b769d40095baf62399b3",
+  "target_id": "proposition"
+}

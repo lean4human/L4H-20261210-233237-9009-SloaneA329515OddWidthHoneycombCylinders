@@ -1,0 +1,105 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Write the vertices of the planar honeycomb graph as $A(i,j)$ and $B(i,j)$ for $i,j\\in\\mathbb Z$. The neighbors of $A(i,j)$ are $B(i,j)$, $B(i-1,j)$, and $B(i,j-1)$.",
+      "id": "planar-honeycomb",
+      "lean_fragment": "let Vertex := Bool × ℤ × ℤ\n    let edge (i j a b : ℤ) : Prop :=\n      (i = a ∧ j = b) ∨ (i = a + 1 ∧ j = b) ∨ (i = a ∧ j = b + 1)\n    let honeycomb : SimpleGraph Vertex := {\n      Adj := fun u v =>\n        (u.1 = false ∧ v.1 = true ∧ edge u.2.1 u.2.2 v.2.1 v.2.2) ∨\n        (v.1 = false ∧ u.1 = true ∧ edge v.2.1 v.2.2 u.2.1 u.2.2)\n      symm := ⟨fun _ _ h => h.symm⟩\n      loopless := ⟨by rintro ⟨b, i, j⟩ h; cases b <;> simp_all⟩\n    }",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each integer $n\\ge 0$, roll up a strip of width $2n+1$ hexagons cut perpendicular to the grid lines. The half-hexagon offset at the seam is modeled by identifying vertices under all integer powers of the translation $(i,j)\\mapsto(i+n+1,j+n)$, preserving the labels $A$ and $B$.",
+      "id": "width-and-seam",
+      "lean_fragment": "∀ n : ℕ,\n    let Vertex := Bool × ℤ × ℤ\n    let edge (i j a b : ℤ) : Prop :=\n      (i = a ∧ j = b) ∨ (i = a + 1 ∧ j = b) ∨ (i = a ∧ j = b + 1)\n    let honeycomb : SimpleGraph Vertex := {\n      Adj := fun u v =>\n        (u.1 = false ∧ v.1 = true ∧ edge u.2.1 u.2.2 v.2.1 v.2.2) ∨\n        (v.1 = false ∧ u.1 = true ∧ edge v.2.1 v.2.2 u.2.1 u.2.2)\n      symm := ⟨fun _ _ h => h.symm⟩\n      loopless := ⟨by rintro ⟨b, i, j⟩ h; cases b <;> simp_all⟩\n    }\n    let shift (k : ℤ) (v : Vertex) : Vertex :=\n      (v.1, v.2.1 + ((n : ℤ) + 1) * k, v.2.2 + (n : ℤ) * k)\n    let shiftZero (v : Vertex) : shift 0 v = v := by\n      rcases v with ⟨b, i, j⟩\n      simp [shift]\n    let shiftAdd (k l : ℤ) (v : Vertex) : shift l (shift k v) = shift (k + l) v := by\n      simp [shift, mul_add, add_assoc]\n    let translation : Setoid Vertex := {\n      r := fun u v => ∃ k : ℤ, shift k u = v\n      iseqv := ⟨fun u => ⟨0, shiftZero u⟩, by\n        rintro u v ⟨k, rfl⟩\n        exact ⟨-k, by\n          rw [shiftAdd]\n          simpa using shiftZero u⟩, by\n        rintro u v w ⟨k, rfl⟩ ⟨l, rfl⟩\n        exact ⟨k + l, (shiftAdd k l u).symm⟩⟩\n    }",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Two distinct classes are adjacent when some representatives are adjacent in the plane.",
+      "id": "quotient-adjacency",
+      "lean_fragment": "let Cylinder := Quotient translation\n    let cylinder : SimpleGraph Cylinder := honeycomb.map (Quotient.mk translation)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each integer $m\\ge 0$, let $c_n(m)$ count the quotient vertices at shortest-path distance exactly $m$ from the class of $A(0,0)$.",
+      "id": "distance-shells",
+      "lean_fragment": "let origin : Cylinder := Quotient.mk translation (false, 0, 0)\n    let c (m : ℕ) : ℕ := Nat.card {v : Cylinder // cylinder.dist origin v = m}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove Sloane’s conjecture for the ordinary generating function of every row.\n\n$$\nG_n(x)=\\sum_{m\\ge 0}c_n(m)x^m\n=\\frac{1}{1-x}\\left(1+2x+\\frac{3x^2(1-x^{2n-1})}{1-x}-(n-2)x^{2n+1}-nx^{2n+2}\\right).\n$$",
+      "id": "generating-function",
+      "lean_fragment": "let X : PowerSeries ℤ := PowerSeries.X\n    (1 - X) ^ 2 * (PowerSeries.mk fun m => (c m : ℤ)) =\n      (1 - X) * (1 + 2 * X - PowerSeries.C ((n : ℤ) - 2) * X ^ (2 * n + 1) -\n        PowerSeries.C (n : ℤ) * X ^ (2 * n + 2)) + 3 * X ^ 2 - 3 * X ^ (2 * n + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Work with formal power series over $\\mathbb Z$. At $n=0$, combine $x^2(1-x^{2n-1})$ as $x^2-x^{2n+1}$ before expansion. This gives $G_0(x)=(1+x)/(1-x)$. Since $1-x$ is a unit, Lean uses the equivalent identity obtained by multiplying by $(1-x)^2$. The coefficient $n-2$ is formed in $\\mathbb Z$.",
+      "id": "formal-series-conventions",
+      "lean_fragment": "let X : PowerSeries ℤ := PowerSeries.X\n    (1 - X) ^ 2 * (PowerSeries.mk fun m => (c m : ℤ)) =\n      (1 - X) * (1 + 2 * X - PowerSeries.C ((n : ℤ) - 2) * X ^ (2 * n + 1) -\n        PowerSeries.C (n : ℤ) * X ^ (2 * n + 2)) + 3 * X ^ 2 - 3 * X ^ (2 * n + 1)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-962c617762c00b36bdba8b00a24c91108e85d3d8",
+  "reading": {
+    "en": {
+      "contribution": "The target expresses the exact distance counts on the quotient graph for every nonnegative width index through an integer formal power series identity. Clearing the denominators is reversible, and the width-one case is included. The fixed Trureturing result supplies a full formal solution by counting the shells.",
+      "credit": "N. J. A. Sloane posed the conjecture in OEIS A329515, an entry dated 25 November 2019. The entry cites the trunks-and-branches method of Chaim Goodman-Strauss and Sloane and reports MAGMA certification of the first seven rows. The subsequent complete formal proof is recorded in the Trureturing project.",
+      "motivation": "Coordination sequences count the vertices at each graph distance from a fixed vertex. This conjecture asks for a uniform closed generating function as the odd circumference of a rolled honeycomb strip varies, capturing the change from planar growth to a constant shell size.",
+      "statement": "Write the vertices of the planar honeycomb graph as $A(i,j)$ and $B(i,j)$ for $i,j\\in\\mathbb Z$. The neighbors of $A(i,j)$ are $B(i,j)$, $B(i-1,j)$, and $B(i,j-1)$.\n\nFor each integer $n\\ge 0$, roll up a strip of width $2n+1$ hexagons cut perpendicular to the grid lines. The half-hexagon offset at the seam is modeled by identifying vertices under all integer powers of the translation $(i,j)\\mapsto(i+n+1,j+n)$, preserving the labels $A$ and $B$. Two distinct classes are adjacent when some representatives are adjacent in the plane. For each integer $m\\ge 0$, let $c_n(m)$ count the quotient vertices at shortest-path distance exactly $m$ from the class of $A(0,0)$.\n\nProve Sloane’s conjecture for the ordinary generating function of every row.\n\n$$\nG_n(x)=\\sum_{m\\ge 0}c_n(m)x^m\n=\\frac{1}{1-x}\\left(1+2x+\\frac{3x^2(1-x^{2n-1})}{1-x}-(n-2)x^{2n+1}-nx^{2n+2}\\right).\n$$",
+      "title": "Sloane’s generating-function conjecture for odd-width honeycomb cylinders"
+    },
+    "zh": {
+      "contribution": "目标将每个非负宽度参数的商图精确距离计数表达为整数系数形式幂级数恒等式，采用可逆的清分母变换，并包含宽度为一的边界情形。固定版本的 Trureturing 定理通过计数这些距离层给出全范围的形式化证明。",
+      "credit": "原猜想由 N. J. A. Sloane 在整数数列在线百科全书 A329515 条目提出，条目署期为 2019 年 11 月 25 日。条目引用 Chaim Goodman-Strauss 与 Sloane 的主干与分支法，并报告前七行经 MAGMA 认证。此后的完整形式化解答由 Trureturing 项目的固定定理给出。",
+      "motivation": "配位数列逐层统计距基点给定图距离的顶点数。该猜想要求对所有奇数周长的蜂窝圆柱得到统一的生成函数，以刻画从平面增长过渡到距离层大小恒定的过程。",
+      "statement": "将平面蜂窝图的顶点记作 $A(i,j)$ 和 $B(i,j)$，其中 $i,j\\in\\mathbb Z$。顶点 $A(i,j)$ 的邻点为 $B(i,j)$、$B(i-1,j)$ 和 $B(i,j-1)$。\n\n对每个整数 $n\\ge 0$，沿垂直于网格线的方向切出宽为 $2n+1$ 个六边形的条带，再将其卷成圆柱。接缝处的半个六边形错位由平移 $(i,j)\\mapsto(i+n+1,j+n)$ 表示。按该平移的所有整数次幂识别顶点，并保留 $A$ 和 $B$ 的标签。两个不同的等价类相邻，当且仅当它们在平面图中有相邻的代表元。对每个整数 $m\\ge 0$，记 $c_n(m)$ 为与 $A(0,0)$ 所在等价类的最短路距离恰为 $m$ 的商图顶点数。\n\n证明斯隆对每一行普通生成函数提出的猜想。\n\n$$\nG_n(x)=\\sum_{m\\ge 0}c_n(m)x^m\n=\\frac{1}{1-x}\\left(1+2x+\\frac{3x^2(1-x^{2n-1})}{1-x}-(n-2)x^{2n+1}-nx^{2n+2}\\right).\n$$",
+      "title": "斯隆关于奇数宽度蜂窝圆柱的生成函数猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-233237-9009-SloaneA329515OddWidthHoneycombCylinders",
+  "review_scope": {
+    "boundary_cases": "Width zero gives the width-one cylinder with one vertex at radius zero and two at every positive radius. The source negative exponent at this boundary is combined into a polynomial before expansion. Radius zero counts the base class, and the first shifted coefficient remains signed.",
+    "correspondence": {
+      "conclusion": "The complete ordinary generating series equality is multiplied by the square of the unit one minus the formal variable. This is equivalent to the original generating function including its smallest width.",
+      "correspondence": "The odd shift increments the first coordinate by the width index plus one and the second by the width index, so their sum changes by the odd width. The equality copies the OEIS formula after polynomial simplification and reversible denominator clearing.",
+      "definitions": "The two integer-coordinate sublattices, three honeycomb neighbors, integral translation orbits, quotient adjacency, labeled base point and exact distance-shell cardinality correspond to the frozen Lean definitions.",
+      "hypotheses": "The width and distance indices are natural numbers, both planar coordinates and shift multipliers are integers, and the coefficient ring is the integers. Width zero is within the universal assertion.",
+      "reviewer": "site-review-kzfTSRL9XCMv75RsbkT8b5KLLo9l-2d2OS1d0ZWkwiI",
+      "scope": "The assertion covers the general conjecture in A329515. The fixed rows are supporting examples, the even-width companion is independently registered, and the methodological citation and square-grid references concern other questions.",
+      "source_statement": "OEIS A329515 NAME and COMMENTS specify the odd perpendicular-cut honeycomb cylinder with an offset seam. FORMULA explicitly conjectures the generating function for every nonnegative row index."
+    },
+    "dependencies": "The target imports Mathlib and defines its own honeycomb graph, translation, orbit equivalence relation, quotient graph and distance counts. The solution invokes the fixed theorem whose matching definitions are documented by the pinned Blueprint and Lean source.",
+    "domains": "Vertices have Boolean labels and two integer coordinates. Width and radius are natural numbers, orbit multipliers are integers, and series coefficients are signed integers.",
+    "nonvacuity": "The planar adjacency connects all vertices and its quotient remains connected. Every distance shell is finite because the graph has finite degree, and the origin exists at every width. The source gives the seven certified initial rows.",
+    "preparer": "site-publication-962c617762c00b36bdba8b00a24c91108e85d3d8",
+    "reviewer": "site-review-kzfTSRL9XCMv75RsbkT8b5KLLo9l-2d2OS1d0ZWkwiI",
+    "source_sha256": "eca8b361d1be639d4099f48669d30e13c421b29ebe89b769d40095baf62399b3",
+    "target_digest": "dd6eec8b63e59aff2717e9c06bffc83af57cd9f4404fce35987020ead709a9ec"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "N. J. A. Sloane"
+    ],
+    "locator": "OEIS A329515, FORMULA, the opening two paragraphs and the displayed conjecture immediately before the MAGMA-certified cases. NAME and the first two paragraphs of COMMENTS specify the graph.",
+    "path": "README.md",
+    "prior_credit": "The entry reports MAGMA certification for rows zero through six and cites Goodman-Strauss and Sloane’s trunks-and-branches method. The fixed Trureturing theorem proves the formula for every row by counting distance shells in the quotient graph.",
+    "revision": "962c617762c00b36bdba8b00a24c91108e85d3d8",
+    "sha256": "eca8b361d1be639d4099f48669d30e13c421b29ebe89b769d40095baf62399b3"
+  },
+  "source_digest": "eca8b361d1be639d4099f48669d30e13c421b29ebe89b769d40095baf62399b3",
+  "sources": {
+    "README.md": {
+      "sha256": "eca8b361d1be639d4099f48669d30e13c421b29ebe89b769d40095baf62399b3"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ,\n    let Vertex := Bool × ℤ × ℤ\n    let edge (i j a b : ℤ) : Prop :=\n      (i = a ∧ j = b) ∨ (i = a + 1 ∧ j = b) ∨ (i = a ∧ j = b + 1)\n    let honeycomb : SimpleGraph Vertex := {\n      Adj := fun u v =>\n        (u.1 = false ∧ v.1 = true ∧ edge u.2.1 u.2.2 v.2.1 v.2.2) ∨\n        (v.1 = false ∧ u.1 = true ∧ edge v.2.1 v.2.2 u.2.1 u.2.2)\n      symm := ⟨fun _ _ h => h.symm⟩\n      loopless := ⟨by rintro ⟨b, i, j⟩ h; cases b <;> simp_all⟩\n    }\n    let shift (k : ℤ) (v : Vertex) : Vertex :=\n      (v.1, v.2.1 + ((n : ℤ) + 1) * k, v.2.2 + (n : ℤ) * k)\n    let shiftZero (v : Vertex) : shift 0 v = v := by\n      rcases v with ⟨b, i, j⟩\n      simp [shift]\n    let shiftAdd (k l : ℤ) (v : Vertex) : shift l (shift k v) = shift (k + l) v := by\n      simp [shift, mul_add, add_assoc]\n    let translation : Setoid Vertex := {\n      r := fun u v => ∃ k : ℤ, shift k u = v\n      iseqv := ⟨fun u => ⟨0, shiftZero u⟩, by\n        rintro u v ⟨k, rfl⟩\n        exact ⟨-k, by\n          rw [shiftAdd]\n          simpa using shiftZero u⟩, by\n        rintro u v w ⟨k, rfl⟩ ⟨l, rfl⟩\n        exact ⟨k + l, (shiftAdd k l u).symm⟩⟩\n    }\n    let Cylinder := Quotient translation\n    let cylinder : SimpleGraph Cylinder := honeycomb.map (Quotient.mk translation)\n    let origin : Cylinder := Quotient.mk translation (false, 0, 0)\n    let c (m : ℕ) : ℕ := Nat.card {v : Cylinder // cylinder.dist origin v = m}\n    let X : PowerSeries ℤ := PowerSeries.X\n    (1 - X) ^ 2 * (PowerSeries.mk fun m => (c m : ℤ)) =\n      (1 - X) * (1 + 2 * X - PowerSeries.C ((n : ℤ) - 2) * X ^ (2 * n + 1) -\n        PowerSeries.C (n : ℤ) * X ^ (2 * n + 2)) + 3 * X ^ 2 - 3 * X ^ (2 * n + 1)\n",
+    "state": "preparing",
+    "target_digest": "dd6eec8b63e59aff2717e9c06bffc83af57cd9f4404fce35987020ead709a9ec"
+  },
+  "target_id": "proposition"
+}
