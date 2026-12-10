@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-233237-9009-SloaneA329515OddWidthHoneycombCylinders",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Write the vertices of the planar honeycomb graph as $A(i,j)$ and $B(i,j)$ for $i,j\\in\\mathbb Z$. The neighbors of $A(i,j)$ are $B(i,j)$, $B(i-1,j)$, and $B(i,j-1)$.\n\nFor each integer $n\\ge 0$, roll up a strip of width $2n+1$ hexagons cut perpendicular to the grid lines. The half-hexagon offset at the seam is modeled by identifying vertices under all integer powers of the translation $(i,j)\\mapsto(i+n+1,j+n)$, preserving the labels $A$ and $B$. Two distinct classes are adjacent when some representatives are adjacent in the plane. For each integer $m\\ge 0$, let $c_n(m)$ count the quotient vertices at shortest-path distance exactly $m$ from the class of $A(0,0)$.\n\nProve Sloane’s conjecture for the ordinary generating function of every row.\n\n$$\nG_n(x)=\\sum_{m\\ge 0}c_n(m)x^m\n=\\frac{1}{1-x}\\left(1+2x+\\frac{3x^2(1-x^{2n-1})}{1-x}-(n-2)x^{2n+1}-nx^{2n+2}\\right).\n$$",
+          "title": "Sloane’s generating-function conjecture for odd-width honeycomb cylinders",
+          "value": "The conjecture gives the complete distance distribution for every odd-width honeycomb cylinder, including the first shell affected by the identification and the eventual constant count."
+        },
+        "zh": {
+          "statement": "将平面蜂窝图的顶点记作 $A(i,j)$ 和 $B(i,j)$，其中 $i,j\\in\\mathbb Z$。顶点 $A(i,j)$ 的邻点为 $B(i,j)$、$B(i-1,j)$ 和 $B(i,j-1)$。\n\n对每个整数 $n\\ge 0$，沿垂直于网格线的方向切出宽为 $2n+1$ 个六边形的条带，再将其卷成圆柱。接缝处的半个六边形错位由平移 $(i,j)\\mapsto(i+n+1,j+n)$ 表示。按该平移的所有整数次幂识别顶点，并保留 $A$ 和 $B$ 的标签。两个不同的等价类相邻，当且仅当它们在平面图中有相邻的代表元。对每个整数 $m\\ge 0$，记 $c_n(m)$ 为与 $A(0,0)$ 所在等价类的最短路距离恰为 $m$ 的商图顶点数。\n\n证明斯隆对每一行普通生成函数提出的猜想。\n\n$$\nG_n(x)=\\sum_{m\\ge 0}c_n(m)x^m\n=\\frac{1}{1-x}\\left(1+2x+\\frac{3x^2(1-x^{2n-1})}{1-x}-(n-2)x^{2n+1}-nx^{2n+2}\\right).\n$$",
+          "title": "斯隆关于奇数宽度蜂窝圆柱的生成函数猜想",
+          "value": "该猜想确定了每种奇数宽度蜂窝圆柱的完整距离分布，包括卷合后首个受影响的距离层以及此后恒定的顶点数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "N. J. A. Sloane"
+        ],
+        "locator": "OEIS A329515, FORMULA, the opening two paragraphs and the displayed conjecture immediately before the MAGMA-certified cases. NAME and the first two paragraphs of COMMENTS specify the graph.",
+        "path": "README.md",
+        "prior_credit": "The entry reports MAGMA certification for rows zero through six and cites Goodman-Strauss and Sloane’s trunks-and-branches method. The fixed Trureturing theorem proves the formula for every row by counting distance shells in the quotient graph.",
+        "revision": "962c617762c00b36bdba8b00a24c91108e85d3d8",
+        "sha256": "eca8b361d1be639d4099f48669d30e13c421b29ebe89b769d40095baf62399b3"
+      },
+      "state": "preparing",
+      "target_digest": "dd6eec8b63e59aff2717e9c06bffc83af57cd9f4404fce35987020ead709a9ec"
+    }
+  }
 }
