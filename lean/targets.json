@@ -24,6 +24,30 @@
           "value": "该猜想确定了每种奇数宽度蜂窝圆柱的完整距离分布，包括卷合后首个受影响的距离层以及此后恒定的顶点数。"
         }
       },
+      "review": {
+        "boundary_cases": "Width zero gives the width-one cylinder with one vertex at radius zero and two at every positive radius. The source negative exponent at this boundary is combined into a polynomial before expansion. Radius zero counts the base class, and the first shifted coefficient remains signed.",
+        "correspondence": {
+          "conclusion": "The complete ordinary generating series equality is multiplied by the square of the unit one minus the formal variable. This is equivalent to the original generating function including its smallest width.",
+          "correspondence": "The odd shift increments the first coordinate by the width index plus one and the second by the width index, so their sum changes by the odd width. The equality copies the OEIS formula after polynomial simplification and reversible denominator clearing.",
+          "definitions": "The two integer-coordinate sublattices, three honeycomb neighbors, integral translation orbits, quotient adjacency, labeled base point and exact distance-shell cardinality correspond to the frozen Lean definitions.",
+          "hypotheses": "The width and distance indices are natural numbers, both planar coordinates and shift multipliers are integers, and the coefficient ring is the integers. Width zero is within the universal assertion.",
+          "reviewer": "site-review-kzfTSRL9XCMv75RsbkT8b5KLLo9l-2d2OS1d0ZWkwiI",
+          "scope": "The assertion covers the general conjecture in A329515. The fixed rows are supporting examples, the even-width companion is independently registered, and the methodological citation and square-grid references concern other questions.",
+          "source_statement": "OEIS A329515 NAME and COMMENTS specify the odd perpendicular-cut honeycomb cylinder with an offset seam. FORMULA explicitly conjectures the generating function for every nonnegative row index."
+        },
+        "dependencies": "The target imports Mathlib and defines its own honeycomb graph, translation, orbit equivalence relation, quotient graph and distance counts. The solution invokes the fixed theorem whose matching definitions are documented by the pinned Blueprint and Lean source.",
+        "domains": "Vertices have Boolean labels and two integer coordinates. Width and radius are natural numbers, orbit multipliers are integers, and series coefficients are signed integers.",
+        "evidence": {
+          "audit_sha256": "d1c5a2b78c3ca0387523ca093bb301799e12d9813fef20da18a9f9a415320217",
+          "owner_pull_request": 1,
+          "proposal_sha256": "be3a3c4e0df293f92e2c62a8f627713caac719a65c57ccd42db96988b8ad7bff"
+        },
+        "nonvacuity": "The planar adjacency connects all vertices and its quotient remains connected. Every distance shell is finite because the graph has finite degree, and the origin exists at every width. The source gives the seven certified initial rows.",
+        "preparer": "site-publication-962c617762c00b36bdba8b00a24c91108e85d3d8",
+        "reviewer": "site-review-kzfTSRL9XCMv75RsbkT8b5KLLo9l-2d2OS1d0ZWkwiI",
+        "source_sha256": "eca8b361d1be639d4099f48669d30e13c421b29ebe89b769d40095baf62399b3",
+        "target_digest": "dd6eec8b63e59aff2717e9c06bffc83af57cd9f4404fce35987020ead709a9ec"
+      },
       "source": {
         "authors": [
           "N. J. A. Sloane"
@@ -34,7 +58,7 @@
         "revision": "962c617762c00b36bdba8b00a24c91108e85d3d8",
         "sha256": "eca8b361d1be639d4099f48669d30e13c421b29ebe89b769d40095baf62399b3"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "dd6eec8b63e59aff2717e9c06bffc83af57cd9f4404fce35987020ead709a9ec"
     }
   }
